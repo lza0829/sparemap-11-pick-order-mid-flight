@@ -2,7 +2,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 from fastapi import APIRouter
 from app.db import db
-from app.services.remap import face, list_media, media_one, retire_media, set_active, set_frozen
+from app.services.remap import face, list_media, media_one, reset_all, retire_media, set_active, set_frozen
 from app.services.common import row_dict
 
 router = APIRouter()
@@ -50,3 +50,9 @@ def freeze_media(body: FreezeIn):
 def get_face():
     with db() as conn:
         return face(conn)
+
+
+@router.post("/复位")
+def reset_seed():
+    with db() as conn:
+        return reset_all(conn)

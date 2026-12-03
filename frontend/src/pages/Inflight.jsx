@@ -15,10 +15,10 @@ export default function Inflight() {
       {err && <p className="err">{err}</p>}
       {rows.length === 0 && <p>现在没有错位的映射。</p>}
       <table>
-        <thead><tr><th>逻辑号</th><th>物理号</th><th>代次</th><th>对齐</th></tr></thead>
+        <thead><tr><th>逻辑号</th><th>挂物理号</th><th>旧空11(挂账)</th><th>代次</th><th>对齐</th></tr></thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.lba}><td>{r.lba}</td><td>{r.phys_no}</td><td>{r.generation}</td><td>{r.align}</td></tr>
+            <tr key={r.lba}><td>{r.lba}</td><td>{r.phys_no}</td><td>{r.old_failed_phys ?? r.phys_no}</td><td>{r.generation}</td><td>{r.align}</td></tr>
           ))}
         </tbody>
       </table>

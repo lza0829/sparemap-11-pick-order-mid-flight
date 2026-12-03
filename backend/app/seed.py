@@ -54,8 +54,8 @@ def seed_if_empty() -> None:
         _fill_media(conn, "主存卡", 12, 4, "是", 2)
         _fill_media(conn, "副卡", 8, 3, "否", None)
         conn.execute(
-            "INSERT INTO block_rules(pick, exhausted, soft_limit, scrub, wear_limit) VALUES (?,?,?,?,?)",
-            ("最小空闲号", "拒写", 3, "入队擦", 5),
+            "INSERT INTO block_rules(pick, exhausted, soft_limit, scrub, wear_limit, rewrite_policy) VALUES (?,?,?,?,?,?)",
+            ("最小空闲号", "拒写", 3, "入队擦", 5, "听原落空"),
         )
         conn.commit()
     finally:

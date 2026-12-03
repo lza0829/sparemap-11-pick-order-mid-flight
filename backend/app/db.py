@@ -97,7 +97,48 @@ def init_schema(conn: sqlite3.Connection) -> None:
           exhausted TEXT NOT NULL,
           soft_limit INTEGER NOT NULL,
           scrub TEXT NOT NULL,
-          wear_limit INTEGER NOT NULL
+          wear_limit INTEGER NOT NULL,
+          rewrite_policy TEXT NOT NULL DEFAULT '听原落空'
+        );
+        CREATE TABLE IF NOT EXISTS backfill_ledger (
+          id INTEGER PRIMARY KEY,
+          media_id INTEGER NOT NULL,
+          inflate_no INTEGER,
+          free_before INTEGER NOT NULL,
+          free_after INTEGER NOT NULL,
+          state TEXT NOT NULL,
+          detail TEXT NOT NULL DEFAULT '',
+          at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS inflight_reg (
+          id INTEGER PRIMARY KEY,
+          media_id INTEGER NOT NULL,
+          lba INTEGER NOT NULL,
+          failed_phys INTEGER NOT NULL,
+          born_at TEXT NOT NULL,
+          UNIQUE(media_id, lba)
+        );
+        CREATE TABLE IF NOT EXISTS rewrite_audit (
+          id INTEGER PRIMARY KEY,
+          media_id INTEGER NOT NULL,
+          lba INTEGER NOT NULL,
+          old_failed_phys INTEGER NOT NULL,
+          free_before_backfill INTEGER NOT NULL,
+          free_after_backfill INTEGER NOT NULL,
+          final_phys INTEGER NOT NULL,
+          policy TEXT NOT NULL,
+          touched_count INTEGER NOT NULL,
+          inflight_size_after INTEGER NOT NULL,
+          trail_phys INTEGER NOT NULL,
+          verdict TEXT NOT NULL,
+          at TEXT NOT NULL
         );
         """
     )
+    _migrate(conn)
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(block_rules)").fetchall()}
+    if "rewrite_policy" not in cols:
+        conn.execute("ALTER TABLE block_rules ADD COLUMN rewrite_policy TEXT NOT NULL DEFAULT '听原落空'")

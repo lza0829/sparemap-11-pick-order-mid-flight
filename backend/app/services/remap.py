@@ -219,6 +219,11 @@ def write_lba(conn, lba: int, payload: str, cut: bool) -> dict:
             _log(conn, media["id"], "写", lba, spare["phys_no"], payload, "半截")
             _trail(conn, media["id"], "半截", lba, old_phys, spare["phys_no"], "映射指空")
             _proj(conn, media["id"], "半截", lba, f"物{old_phys}有字节·物{spare['phys_no']}空")
+            conn.execute(
+                "INSERT INTO inflight_reg(media_id, lba, failed_phys, born_at) VALUES (?,?,?,?) "
+                "ON CONFLICT(media_id, lba) DO UPDATE SET failed_phys=excluded.failed_phys, born_at=excluded.born_at",
+                (media["id"], lba, spare["phys_no"], now_iso()),
+            )
             if block["kind"] in ("在用", "残留", "已坏"):
                 _queue_erase(conn, media["id"], old_phys)
         else:
@@ -332,7 +337,17 @@ def list_spare(conn) -> list[dict]:
         "SELECT * FROM blocks WHERE media_id=? AND kind IN ('备用','落空') ORDER BY phys_no",
         (media["id"],),
     ).fetchall()
-    return [row_dict(r) for r in rows]
+    pointed = {
+        r["phys_no"] for r in conn.execute(
+            "SELECT phys_no FROM map_rows WHERE media_id=?", (media["id"],)
+        ).fetchall()
+    }
+    out = []
+    for r in rows:
+        d = row_dict(r)
+        d["free"] = (d["kind"] == "备用" and d["phys_no"] not in pointed)
+        out.append(d)
+    return out
 
 
 def list_map(conn) -> list[dict]:
@@ -347,10 +362,32 @@ def list_map(conn) -> list[dict]:
 def list_inflight(conn) -> list[dict]:
     media = media_one(conn)
     rows = conn.execute(
-        "SELECT * FROM map_rows WHERE media_id=? AND align='错位' ORDER BY lba",
+        """
+        SELECT r.*, g.failed_phys AS old_failed_phys, g.born_at AS born_at
+        FROM map_rows r
+        LEFT JOIN inflight_reg g ON g.media_id=r.media_id AND g.lba=r.lba
+        WHERE r.media_id=? AND r.align='错位'
+        ORDER BY r.lba
+        """,
         (media["id"],),
     ).fetchall()
     return [row_dict(r) for r in rows]
+
+
+def reset_all(conn) -> dict:
+    """测试台复位：清盘重建种子，保证各场景夹具互不串味。"""
+    for table in (
+        "rewrite_audit", "backfill_ledger", "inflight_reg", "verify_proj",
+        "erase_jobs", "trail_events", "io_log", "map_rows", "blocks", "media",
+    ):
+        conn.execute(f"DELETE FROM {table}")
+    from app.seed import _fill_media
+    _fill_media(conn, "主存卡", 12, 4, "是", 2)
+    _fill_media(conn, "副卡", 8, 3, "否", None)
+    conn.execute(
+        "UPDATE block_rules SET rewrite_policy='听原落空'",
+    )
+    return {"result": "已复位"}
 
 
 def list_wear(conn) -> list[dict]:

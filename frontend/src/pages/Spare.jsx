@@ -14,10 +14,10 @@ export default function Spare() {
       <h2>备块</h2>
       {err && <p className="err">{err}</p>}
       <table>
-        <thead><tr><th>物理号</th><th>状态</th><th>块上数据</th></tr></thead>
+        <thead><tr><th>物理号</th><th>状态</th><th>空闲可核</th><th>块上数据</th></tr></thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.phys_no}><td>{r.phys_no}</td><td>{r.kind}</td><td>{r.payload || "空"}</td></tr>
+            <tr key={r.phys_no}><td>{r.phys_no}</td><td>{r.kind}</td><td>{r.free ? "是" : "—"}</td><td>{r.payload || "空"}</td></tr>
           ))}
         </tbody>
       </table>

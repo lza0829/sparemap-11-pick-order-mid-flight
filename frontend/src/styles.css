@@ -81,3 +81,34 @@ button.ghost { background: transparent; color: var(--brass); border: 1px solid v
   padding: 14px 16px; max-width: 520px;
 }
 .tag { margin-left: 8px; padding: 2px 6px; border-radius: 6px; background: #2a3344; }
+
+/* 回填后补写同屏联调 */
+.rewrite .okline { color: var(--good); font-family: "IBM Plex Mono", monospace; }
+.rewrite .green { color: var(--good); }
+.rewrite .red { color: var(--bad); }
+.rewrite .brass { color: var(--brass); }
+.rewrite .muted { color: var(--empty); }
+.kv-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0;
+}
+.kv-grid.four { grid-template-columns: repeat(4, 1fr); }
+.kv {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+}
+.kv span { font-family: "IBM Plex Mono", monospace; font-size: 12px; opacity: 0.8; }
+.kv b { font-size: 20px; font-family: "IBM Plex Mono", monospace; }
+.check-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 14px; }
+.lamp { padding: 5px 12px; border-radius: 999px; font-weight: 700; font-family: "IBM Plex Mono", monospace; }
+.lamp-green { background: rgba(125, 206, 160, 0.18); color: var(--good); border: 1px solid var(--good); }
+.lamp-red { background: rgba(226, 91, 50, 0.18); color: var(--bad); border: 1px solid var(--bad); }
+.lamp-gray { background: rgba(201, 180, 138, 0.15); color: var(--empty); border: 1px solid var(--empty); }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+  min-width: 0;
+}
+.panel h3 { margin: 4px 0 10px; font-size: 16px; color: var(--brass); }
+.panel h4 { margin: 14px 0 6px; font-size: 14px; color: var(--ink); }
+.row-dirty { background: rgba(226, 91, 50, 0.12); }
+.hint { font-family: "IBM Plex Mono", monospace; font-size: 12px; opacity: 0.75; margin-top: 16px; }

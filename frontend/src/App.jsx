@@ -12,11 +12,13 @@ import Erase from "./pages/Erase";
 import Trail from "./pages/Trail";
 import Verify from "./pages/Verify";
 import Rules from "./pages/Rules";
+import Rewrite from "./pages/Rewrite";
 
 const links = [
   ["/", "盘面"],
   ["/media", "介质"],
   ["/io", "读写"],
+  ["/rewrite", "回填补写"],
   ["/bad", "坏块"],
   ["/spare", "备块"],
   ["/map", "映射"],
@@ -44,6 +46,7 @@ export default function App() {
             <Route path="/" element={<Face />} />
             <Route path="/media" element={<Media />} />
             <Route path="/io" element={<Io />} />
+            <Route path="/rewrite" element={<Rewrite />} />
             <Route path="/bad" element={<Bad />} />
             <Route path="/spare" element={<Spare />} />
             <Route path="/map" element={<MapTable />} />
